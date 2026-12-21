@@ -63,6 +63,9 @@ class Assistant:
             except Exception:
                 pass
 
+    def clear_history(self) -> None:
+        self._history.clear()
+
     def load_session(self, session_id: str) -> None:
         self.session_id = session_id
         self._history = self._load_persisted_history()
