@@ -95,3 +95,18 @@ def get_config_manager() -> ConfigManager:
 def reset_config_manager() -> None:
     global _manager
     _manager = None
+
+
+def reset_config_to_defaults() -> dict[str, Any]:
+    """Return a new dict with all configuration values reset to their defaults."""
+    defaults: dict[str, Any] = {
+        "default_model": DEFAULT_MODEL,
+        "log_level": LOG_LEVEL,
+        "microphone_muted": MICROPHONE_MUTED,
+        "ollama_base_url": OLLAMA_BASE_URL,
+        "startup_shortcut_enabled": STARTUP_SHORTCUT_ENABLED,
+        "wake_word": WAKE_WORD,
+        "wake_word_enabled": WAKE_WORD_ENABLED,
+        "wake_word_threshold": WAKE_WORD_THRESHOLD,
+    }
+    return dict(defaults)
