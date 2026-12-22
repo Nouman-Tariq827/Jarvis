@@ -1,6 +1,8 @@
 ﻿from __future__ import annotations
 
 from PySide6.QtCore import Qt, QTimer
+
+from datetime import datetime
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -15,8 +17,9 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+import pyautogui
 
-from config.settings import WAKE_WORD, WAKE_WORD_ENABLED
+from config.settings import WAKE_WORD, SCREENSHOTS_DIR, WAKE_WORD_ENABLED
 from interface.approval import UIApprovalBridge
 from interface.styles import DARK_QSS
 from interface.workers import JarvisController
@@ -36,8 +39,7 @@ class JarvisMainWindow(QMainWindow):
         self._on_handsfree_enabled_changed(False)
         self._on_microphone_mute_changed(self.controller.microphone_muted)
         QTimer.singleShot(200, self.controller.check_status)
-        if WAKE_WORD_ENABLED:
-            QTimer.singleShot(300, lambda: self.controller.set_handsfree_enabled(True))
+        # Hands-free is disabled by config; do not auto‑enable.
 
     def _build_ui(self) -> None:
         self.setWindowTitle("JARVIS - Local Desktop Assistant")
@@ -117,6 +119,8 @@ class JarvisMainWindow(QMainWindow):
 
         self.mic_button = QPushButton("Mic (Record 5s)")
         self.mic_button.setMinimumHeight(40)
+        self.screenshot_button = QPushButton("Screenshot")
+        self.screenshot_button.setMinimumHeight(40)
         self.handsfree_button = QPushButton(f"Hands-free ({WAKE_WORD}): Off")
         self.handsfree_button.setMinimumHeight(40)
         self.mute_button = QPushButton("Microphone: Unmuted")
@@ -135,6 +139,7 @@ class JarvisMainWindow(QMainWindow):
         side_layout.addWidget(self.ai_status)
         side_layout.addSpacing(8)
         side_layout.addWidget(self.mic_button)
+        side_layout.addWidget(self.screenshot_button)
         side_layout.addWidget(self.handsfree_button)
         side_layout.addWidget(self.mute_button)
         side_layout.addWidget(self.stop_button)
@@ -186,6 +191,9 @@ class JarvisMainWindow(QMainWindow):
         self.memory_button.clicked.connect(self._on_memory_clicked)
         self.delete_memory_button.clicked.connect(self._on_delete_memory_clicked)
         self.backup_memory_button.clicked.connect(self._on_backup_memory_clicked)
+        self.screenshot_button.clicked.connect(self._on_screenshot_button_clicked)
+
+        # Screenshot action is handled by the screenshot button; no global shortcut is installed.
 
         self.controller.status_changed.connect(self._on_status_changed)
         self.controller.error_occurred.connect(self._on_error)
@@ -238,6 +246,24 @@ class JarvisMainWindow(QMainWindow):
         self._append_system("Conversation cleared.")
         self._set_ai_status("AI: ready")
         self._clear_error()
+
+    def _on_screenshot_button_clicked(self) -> None:
+        self._capture_and_insert_screenshot()
+
+    def _on_paste_shortcut(self) -> None:
+        self._capture_and_insert_screenshot()
+
+    def _capture_and_insert_screenshot(self) -> None:
+        try:
+            path = pyautogui.screenshot()
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            filename = f"screenshot_{timestamp}.png"
+            save_path = str(SCREENSHOTS_DIR / filename)
+            path.save(save_path)
+            self.input_field.setText(f"[Screenshot] {save_path}")
+            self.input_field.setFocus()
+        except Exception as e:
+            self._on_error(f"Failed to capture screenshot: {e}")
 
     def _on_memory_clicked(self) -> None:
         try:
