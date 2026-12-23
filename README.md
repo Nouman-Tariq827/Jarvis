@@ -28,6 +28,7 @@ Build a fully local, free JARVIS-style AI desktop assistant for Windows 11 using
 - Place a free openWakeWord `hey_jarvis` model at `models\wake\hey_jarvis.tflite`, or configure `WAKE_WORD_MODEL_PATH`.
 - Wake-word audio frames are processed in memory and discarded. Recording starts only after detection and stops after silence or the configured maximum duration.
 - Use `Microphone: Muted` for privacy, `Stop / Cancel` to interrupt, and the `Mic (Record 5s)` button for normal push-to-talk.
+- Press the **Screenshot** button (or run the shortcut) to insert the text `[Screenshot]` into the chat; the local AI model can refer to this placeholder when generating a response.
 
 ## Setup status
 - Project structure created
